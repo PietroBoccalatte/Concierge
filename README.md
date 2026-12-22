@@ -1,24 +1,15 @@
 # Paper Finder
 
-A macOS menu bar app that finds free, legal PDFs of research papers. Paste a DOI, arXiv id,
-publisher link or paper title; it searches 15 open-access sources at once, checks that each
-link really returns a PDF, and lets you open, download or star the result. It leans towards
-engineering literature (NASA, US DOE, engrXiv, TechRxiv, arXiv eess, HAL and others).
+A macOS menu bar app that finds free, legal PDFs of research papers. Search using URLs, DOIs or Paper titles. The app will then search for the paper across 15 open source databases (which don't violate copyright law) and verifies if a link returns a PDF. All results are shown with priority given to PDF results. Focuses mainly on engineering libraries (Due to dev's needs) but covers many areas
 
 ## Features
-
-- **One box, any input.** DOI, `arXiv:` id, publisher URL, plain title or a pasted citation.
-  Copy something, open the menu, and it's searched automatically.
-- **15 sources in parallel,** with duplicates merged and each copy labelled Published,
+- **15 sources in parallel,** with duplicates merged and results labelled Published,
   Accepted or Preprint.
-- **Verified links.** The app peeks at each PDF link to confirm it is a real PDF, and ranks
+- **Verified links.** The app looks at each PDF link to confirm it is a real PDF, and ranks
   verified ones first.
 - **Starred library.** Save papers by DOI into a folder tree you can also browse in Finder,
   with the PDF linked to its DOI.
-- **Brand kit.** One `brandkit.json` controls the look, every icon, all interface text,
-  the window size, which sources run and the "More" menu links.
-- **Fast.** Per-source time limits, an early finish once a verified PDF is found, and
-  trimmed API responses.
+- **One Config File** One `brandkit.json` controls the look of the app all in one file.
 
 ## Build and run
 
@@ -34,137 +25,82 @@ open "dist/Paper Finder.app"
 
 `UNIVERSAL=1 ./build.sh` builds for Apple Silicon and Intel together (needs full Xcode).
 
-The app has no Dock icon; look for the icon in the menu bar. The build is ad-hoc signed for
-personal use, so on first launch macOS may block it: right-click the app, choose Open, and
-confirm. Drag it into Applications to keep it, and switch on "Open at login" in Settings
-if you like.
+**Blocked by MacOS**
+The build is ad-hoc signed for personal use. 
+On the first run, MacOS may flag it so right click the app and choose "Open"
+
+The app can also be dragged from the "build" folder into the "Applications" folder
 
 ## Using it
 
-1. Copy a DOI, link, arXiv id or title.
-2. Click the menu bar icon. The clipboard is searched automatically, or paste into the
-   box and press Return.
-3. Results are grouped into **PDFs** and **Web pages**. Each row has buttons to open it in
-   your browser, download the PDF, and copy the link. Hover a row to see which sources found it.
-4. Click the "N sources searched" line to see each source's status, timing and any error.
+1. Copy a DOI, URL or Title.
+2. Click the menu bar icon. The clipboard is automatically searched so it should instantly search. Alternatively you can type or paste a query in the search bar.
+4. Results are grouped into **PDFs** and **Web pages**. Each row has buttons to open them in
+   your browser or download the PDF. You can also see which source it was found from.
+5. Click the "N sources searched" line to see each source's status, time taken and any errors.
 
-Status icons on a row: a green seal means the link was verified as a PDF, a globe means it
-opens a web page, a padlock means the site blocks automated checks (it usually works in a
-browser), and a red triangle means it didn't respond.
+**Status icons on a row:** 
+Green Tick Seal: Verified PDF
+Globe: Opens a webpage
+Lock: The app was unable to check what the link leads to
+Error Triangle: Something went wrong... (Site didn't respond)
 
-### Settings (gear icon)
+
+### Settings
 
 | Setting | What it does |
 |---|---|
 | Email | Needed for Unpaywall, the biggest source. Also speeds up Crossref and OpenAlex. |
-| Library proxy | Your university's EZproxy/OpenAthens prefix. Adds a Library button that opens the paper through your own login. Use `{url}` where the link must be encoded in the middle. |
-| CORE API key | Optional, free from core.ac.uk. Turns on CORE. |
-| Library | Where starred papers are kept. |
-| Downloads | Where non-starred PDFs are saved. |
-| Toggles | Search the clipboard on open, verify links, show in Finder after download, save the PDF when starring, open at login. |
-| Brand kit | Edit, Reload, Show and Reset for `brandkit.json`. |
+| Library proxy | You can add a library proxy which gives the option of opening the paper through your institution login if your. Uses EZproxy/OpenAthens prefix. |
+| CORE API key | Free from core.ac.uk. Allows you to use CORE. OPTIONAL |
+| Library | Where saved papers are kept. |
+| Downloads | Where non-saved PDFs are saved. |
+| Toggles | Customise the app and change some features |
+| Config |Modify the look of the app with a JSON file |
 
 ## Sources
 
-| Source | Why it's here |
-|---|---|
-| Unpaywall | Open-access copies of nearly any DOI (needs your email) |
-| OpenAlex | Every OA location, including institutional repositories |
-| CORE | Large repository aggregator (needs a free API key) |
-| arXiv | Preprints, including electrical engineering & systems science |
-| NASA NTRS | Aerospace and mechanical technical reports |
-| OSTI.gov | US DOE: energy, materials, nuclear, power |
-| engrXiv | The open engineering preprint server |
-| TechRxiv | IEEE's engineering preprint server (via figshare) |
-| Semantic Scholar | Extra OA PDF links |
-| Internet Archive | Scholar Archive: preserved copies of millions of papers |
-| DOAJ | Articles in fully open-access journals |
-| Europe PMC | Biomedical engineering |
-| HAL | French open archive, strong in engineering |
-| Zenodo | Preprints, theses, reports |
-| bioRxiv / medRxiv | Bioengineering preprints (bioRxiv DOIs only) |
+Unpaywall (Requires Email), OpenAlex, CORE (Requires free API), arXiv,NASA NTRS, OSTI.gov, engrXiv, TechRxiv, Semantic Scholar, Internet Archive, DOAJ, Europe PMC, HAL, Zenodo, bioRxiv / medRxiv 
 
-Crossref is also used to read a paper's details, and publisher PDFs are listed when Crossref
-says they carry a Creative Commons licence. Sources that can't apply to a paper (for example
-bioRxiv for a non-bioRxiv DOI) are left out of the search rather than listed as skipped.
-
-The **More** menu opens searches on other sites in your browser (Google Scholar, CORE,
-Semantic Scholar, engrXiv, TechRxiv, NASA NTRS, OSTI.gov, IEEE Xplore). You can change
-the list in `brandkit.json`.
+The **More** menu searches other sites on your browser such as Google Scholar and IEE Xplore. The list of sites that are searched can be modified in `brandkit.json`.
 
 ## Library
 
 Tap the star on a paper to save its DOI to your library. The library is an ordinary folder
 (default `~/Documents/Paper Finder Library`) and its sub-folders are your collections.
 
-- Click the star to file the paper in the collection you used last, or open the star's menu
-  to pick a collection or make a new folder.
+- Clicking the star next to a result saves a paper to our las used library folder. You can modify this in settings.
 - The books icon in the footer opens the library: browse the folder tree, filter, move
   papers between collections, open a PDF, or search again for a paper that has none yet.
-- Each starred paper is a small `Name.paper.json` file holding its DOI, title, authors,
+- Each starred paper is a small `Name.paper.json` file holding its metadata like DOI, title, authors,
   year and venue. A PDF downloaded for it is saved beside it as `Name.pdf` and linked in
-  that record. With "Save the PDF when I star a paper" on (the default), starring also
-  downloads the best verified PDF found so far.
-- Every PDF the app downloads also gets its DOI written into its Finder comment, so it can
-  be found by DOI in Spotlight even after it leaves the library.
-- Because it is all plain files, you can reorganise in Finder and the app re-reads the
-  folder. Removing a star moves only the details file to the Bin; the PDF stays.
+  that record.
+- Because it is all plain files, you can reorder them in Finder. Removing a star moves only the details file to the Bin so the PDF stays (It doesn't show up in the app basically).
 
 macOS asks once for permission to use your Documents folder.
 
 ## Brand kit
 
-`brandkit.json` holds the look and the features:
+`brandkit.json` controls the app appearance:
 
 | Section | Controls |
 |---|---|
-| `app` | Name, menu bar icon, optional menu bar title |
+| `app` | Name & menu bar icon |
 | `window` | Panel width and height, padding, spacing, corner radius, light/dark/system appearance |
-| `typography` | Font design (default, rounded, serif, monospaced) and four sizes |
+| `typography` | Font design (default, rounded, serif, monospaced) and 4 sizes |
 | `colors` | Accent, success, warning, danger, muted, row background, as `#RRGGBB` or `"system"` |
 | `icons` | Every icon in the app |
 | `text` | Every label and message (placeholders such as `{n}` are filled in by the app) |
 | `features` | Which sources run, time limits, early finish, badges, recents, library on/off, the More menu links |
 
-How it works:
+All icons are Apple SF Symbols
 
-- On first launch the app writes its copy to
-  `~/Library/Application Support/PaperFinder/brandkit.json`. Edit it from Settings → Brand
-  kit. Saved changes load the next time you open the menu, or press Reload.
-- You only need the keys you want to change. Anything missing falls back to the defaults,
-  and a mistake in the file shows an error in Settings instead of breaking the app.
-  Reset restores the defaults (and discards your edits). Lists such as `moreLinks` replace
-  the default list as a whole, so a long-lived copy won't pick up new default entries
-  until you add them or Reset.
-- Icons are SF Symbol names (browse them in Apple's free SF Symbols app) or a path to a
-  `.png`, `.pdf` or `.svg`. Relative paths are relative to the folder holding the file.
-  Image files are drawn as single-colour template icons.
-- The panel has a fixed size, with the content scrolling inside it, so the window never
-  resizes or jumps as results arrive.
-- The `brandkit.json` in the project folder is the built-in default. `./build.sh` bakes it
-  into the app via `tools/embed_brandkit.py`, which also checks it matches the app's
-  schema and stops the build with a message if it doesn't.
-
-Useful switches:
-
-```json
-"features": {
-  "sources": { "HAL": false },
-  "sourceTimeoutSeconds": 8,
-  "sourceTimeouts": { "CORE": 15 },
-  "fastFinishSeconds": 6,
-  "showTimings": true,
-  "showLibrary": true
-}
-```
 
 ## Speed
 
-- Sources run in parallel. A DOI or arXiv id starts them immediately instead of waiting for
-  the title lookup; only sources that search by title (arXiv, NASA NTRS, engrXiv) wait for it.
-- Each source has a time limit (`sourceTimeoutSeconds`, with per-source overrides in
-  `sourceTimeouts`). Link checks give up after 6 seconds.
-- Once a verified PDF is on screen and `fastFinishSeconds` have passed, the search stops
+- Sources run in parallel. Sources that accept the DOI start searching immediately instead of waiting for the paper title like other sources.
+- Each source has a time limit. Link checks give up after 6 seconds.
+- Once a verified PDF is on screen and the timeout has passed the search stops
   waiting for slow sources, which then show as "stopped early". Set it to 0 to always wait.
 - Responses are trimmed to the fields the app uses.
 - If one source is always slow, check its time on the summary line and switch it off under
@@ -175,7 +111,7 @@ Useful switches:
 The app talks only to the services listed above and to the links it finds. Your email, if
 you set one, is sent only to Crossref, OpenAlex and Unpaywall, which ask for a contact
 address. Your CORE key goes only to CORE. Nothing is sent to any server of mine, and the
-library lives in your own folders.
+saved library is stored locally on your Mac.
 
 ## Project layout
 
@@ -191,17 +127,16 @@ library lives in your own folders.
 
 - **Free and legal only.** Nothing here touches Sci-Hub or similar, and the app does not try
   to get around sites' bot protection. It doesn't scrape publisher pages or ResearchGate.
-- **Publisher links without a DOI** (IEEE, ScienceDirect and others) are first looked up in
-  Semantic Scholar and OpenAlex. If that finds nothing, paste the DOI or the title instead.
 - **A source shows an orange chip.** Click the summary line to read the error. HTTP 401 or
   403 usually means a rejected key, 429 a rate limit, "no answer after Ns" a slow server.
-  The other sources keep working.
+  The other sources keep working. You can raise the timeout if you want in Brandkit.json
 - **Unpaywall or CORE missing.** They need your email or an API key; a hint appears under
-  the paper with a link to Settings.
-- **Less certain parts.** The NASA NTRS, OSTI, engrXiv, TechRxiv, DOAJ, Internet Archive and
-  CORE lookups, and the URL lookups via Semantic Scholar and OpenAlex, were written from
-  memory of their public APIs. If one stops returning results, its chip turns orange.
-- **Icon still generic** after building: run `touch "dist/Paper Finder.app"` or move the
+  the paper with a link to the settings. Other sources work anyways
+- **Icon not rendering** after building: run `touch "dist/Paper Finder.app"` or move the
   app to Applications, because macOS caches icons.
-- **Build errors:** this code was written without a Mac to compile it on. If something fails
-  to build, the error message points at the file and line.
+- **Build errors:** These should not happen as this app has been tested. If something breaks feel free to raise an issue on this repo or send me an email at pietro.a.f.boccalatte@gmail.com I'll try to fix it!
+
+## License
+
+This software is provided as is under the General Public License Version 3 (GPL v3). It is a copyleft license. Commercial license are available. Contact pietro.a.f.boccalatte@gmail.com for more information.
+
